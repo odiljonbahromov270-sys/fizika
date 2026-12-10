@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XRONO-ALXIMIYA // Taktil Fizika & Analog Laboratoriya</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Space Mono, Syne & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Syne', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                        retro: ['Space Mono', 'monospace'],
+                    },
+                    colors: {
+                        chassis: {
+                            base: '#1b1917',
+                            panel: '#262320',
+                            raised: '#332f2b',
+                            brass: '#d4a359',
+                            amber: '#ff8c00',
+                            phosphor: '#4ade80',
+                            paper: '#f3ebd9',
+                            ink: '#1f1c18'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Retro-Analog & Taktil Skeuomorphic Dizayn Qoidalari */
+        :root {
+            --bg-desk: #141210;
+            --chassis-dark: #221f1c;
+            --chassis-light: #35302b;
+            --nixie-glow: #ff7b00;
+            --crt-green: #39ff14;
+            --brass-gold: #d9a05b;
+        }
+
+        * {
+            box-sizing: border-box;
+            scrollbar-width: thin;
+            scrollbar-color: #d9a05b #1b1917;
+        }
+
+        body {
+            background-color: var(--bg-desk);
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(217, 160, 91, 0.08), transparent 60%),
+                repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 4px);
+            color: #ece6da;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* Metall va Yog'och Korpus Paneli */
+        .analog-chassis {
+            background: linear-gradient(145deg, #282420, #1c1916);
+            border: 2px solid #443d36;
+            box-shadow: 
+                0 14px 30px rgba(0, 0, 0, 0.75),
+                inset 0 1px 1px rgba(255, 255, 255, 0.12),
+                inset 0 -2px 5px rgba(0, 0, 0, 0.6);
+            position: relative;
+        }
+
+        /* Korpus burchaklaridagi vintlar */
+        .screw {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #8c7a65, #3a3229);
+            border: 1px solid #1a1714;
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.3), 0 1px 2px rgba(0,0,0,0.8);
+            position: relative;
+        }
+        .screw::after {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 1px;
+            right: 1px;
+            height: 1.5px;
+            background: #1f1b17;
+            transform: rotate(35deg);
+        }
+
+        /* Taktil Bosiladigan Mexanik Tugma */
+        .tactile-btn {
+            background: linear-gradient(180deg, #3c3630 0%, #292521 100%);
+            border: 1px solid #574e45;
+            border-bottom: 4px solid #141210;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.15);
+            transition: transform 0.08s ease, border-bottom-width 0.08s ease, filter 0.15s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+        .tactile-btn:hover {
+            filter: brightness(1.1);
+        }
+        .tactile-btn:active, .tactile-btn.pressed {
+            transform: translateY(3px);
+            border-bottom-width: 1px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.7), inset 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* Faol (Yonib turgan) Taktil Tugma */
+        .tactile-btn.active-amber {
+            background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+            color: #141210;
+            border-color: #fcd34d;
+            border-bottom-color: #78350f;
+            font-weight: 800;
+            box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
+        }
+
+        /* CRT Ossillograf Ekrani */
+        .crt-screen {
+            background-color: #08120a;
+            border: 3px solid #141210;
+            box-shadow: 
+                inset 0 0 35px rgba(0, 0, 0, 0.95),
+                0 0 0 1px #4a423a;
+            position: relative;
+            overflow: hidden;
+        }
+        .crt-screen::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.22) 0px,
+                rgba(0, 0, 0, 0.22) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none;
+        }
+
+        /* Nixie Lampasi Raqamlari */
+        .nixie-tube {
+            background: radial-gradient(circle at 50% 40%, rgba(255, 123, 0, 0.22), rgba(18, 12, 8, 0.96) 75%);
+            border: 2px solid #4d3d30;
+            box-shadow: inset 0 0 14px rgba(0,0,0,0.9), 0 0 12px rgba(255, 115, 0, 0.2);
+            color: #ff9e2c;
+            text-shadow: 0 0 8px #ff6a00, 0 0 18px #ff4500;
+            font-family: 'Space Mono', monospace;
+        }
+
+        /* Qadimiy Perfo-Karta (Punch Card) Qog'ozi */
+        .punch-card {
+            background-color: #f3ebd9;
+            background-image: radial-gradient(#d5c8ae 0.75px, transparent 0.75px);
+            background-size: 12px 12px;
+            color: #1f1c18;
+            border-left: 6px solid #c85a32;
+            box-shadow: 3px 4px 10px rgba(0,0,0,0.45);
+            clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+        .punch-card:hover {
+            transform: translateX(4px);
+        }
+
+        /* Analog Slayder (Fader) */
+        input[type="range"].analog-fader {
+            -webkit-appearance: none;
+            background: #12100e;
+            height: 8px;
+            border-radius: 4px;
+            border: 1px solid #4a423a;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.8);
+        }
+        input[type="range"].analog-fader::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 24px;
+            border-radius: 3px;
+            background: linear-gradient(180deg, #e5b573 0%, #9c6b30 100%);
+            border: 1px solid #fff3d6;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.8);
+        }
+
+        /* Sekvenser Tugmalari */
+        .seq-step {
+            transition: all 0.08s ease;
+        }
+        .seq-step.active-step {
+            background-color: #f59e0b;
+            border-color: #fef08a;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.7);
+        }
+        .seq-step.current-col {
+            outline: 2px solid #4ade80;
+            outline-offset: 1px;
+        }
+
+        /* Telegraf Lampasi */
+        .telegraph-lamp {
+            background: #2b1d12;
+            border: 3px solid #6b5846;
+            box-shadow: inset 0 0 10px #000;
+            transition: all 0.06s ease;
+        }
+        .telegraph-lamp.lit {
+            background: #ffae00;
+            border-color: #fff3b0;
+            box-shadow: 0 0 25px #ff9100, 0 0 50px #ff5500, inset 0 0 12px #ffffff;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-3 sm:p-5 md:p-6 font-mono">
+
+    <!-- Bildirishnoma Qog'oz Lentasi (Toast) -->
+    <div id="ticker-toast" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ASOSIY KONSOL KORPUSI -->
+    <div class="max-w-7xl mx-auto space-y-6">
+
+        <!-- YUQORI BOSHQARUV PANELI (HEADER CONSOLE) -->
+        <header class="analog-chassis rounded-2xl p-4 sm:p-5">
+            <!-- Burchak Vintlari -->
+            <div class="screw absolute top-2.5 left-2.5"></div>
+            <div class="screw absolute top-2.5 right-2.5"></div>
+            <div class="screw absolute bottom-2.5 left-2.5"></div>
+            <div class="screw absolute bottom-2.5 right-2.5"></div>
+
+            <div class="flex flex-col lg:flex-row items-center justify-between gap-4 px-2">
+                <!-- Zavod Yorlig'i va Nomi -->
+                <div class="flex items-center gap-4 text-center sm:text-left">
+                    <div class="w-12 h-12 rounded-xl bg-[#141210] border-2 border-[#d4a359] flex items-center justify-center shadow-inner shrink-0">
+                        <span class="text-2xl">⚗️</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-center sm:justify-start gap-2">
+                            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest bg-[#d4a359] text-[#141210] rounded">MODEL № 1984-UZ</span>
+                            <span class="text-xs text-amber-400/80">TOSHKENT LABORATORIYASI</span>
+                        </div>
+                        <h1 class="font-display text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-[#f3ebd9] mt-0.5">
+                            XRONO-ALXIMIYA & TAKTIL FIZIKA
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- O'ng Tomon: Tovush Kaliti va Tizim Indikatorlari -->
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <div class="px-3 py-2 rounded-lg bg-[#141210] border border-[#3d362f] flex items-center gap-2 text-xs">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#4ade80]"></span>
+                        <span class="text-stone-400">KUCHLANISH:</span>
+                        <span class="text-emerald-400 font-bold">220V BARQAROR</span>
+                    </div>
+
+                    <button id="sound-master-btn" onclick="toggleMasterSound()" class="tactile-btn active-amber px-4 py-2 rounded-lg text-xs uppercase tracking-wider flex items-center gap-2">
+                        <span id="sound-icon">🔊</span>
+                        <span id="sound-label">Tovush: Yoqilgan</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 1-QATOR: ALXIMIYA QOZONI (CHAP) VA NIXIE VAQT MASHINASI + RITM SEKVENSER (O'NG) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+
+            <!-- MODUL 1: TAKTIL FIZIKA VA KIMYO QOZONI (7 ustun) -->
+            <section class="xl:col-span-7 analog-chassis rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+                <div class="screw absolute top-2.5 left-2.5"></div>
+                <div class="screw absolute top-2.5 right-2.5"></div>
+
+                <div class="px-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <span class="text-[11px] text-[#d4a359] uppercase tracking-widest block">MODUL 01 // ZARRACHALAR REAKTORI</span>
+                            <h2 class="font-display text-lg sm:text-xl font-bold text-[#f3ebd9]">Taktil Alximiya va Kimyo Qozoni</h2>
+                        </div>
+                        <div class="px-3 py-1 rounded bg-[#141210] border border-[#3d362f] text-xs text-amber-300">
+                            Moddalar: <span id="alchemy-count" class="font-bold">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Element Tanlash Tugmalari -->
+                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-3" id="element-palette">
+                        <button onclick="selectElement('sand')" data-el="sand" class="el-btn tactile-btn active-amber py-2 px-2 rounded-lg text-xs flex flex-col items-center gap-1">
+                            <span>⏳</span>
+                            <span>Oltin Qum</span>
+                        </button>
+                        <button onclick="selectElement('water')" data-el="water" class="el-btn tactile-btn py-2 px-2 rounded-lg text-xs text-sky-300 flex flex-col items-center gap-1">
+                            <span>💧</span>
+                            <span>Suv</span>
+                        </button>
+                        <button onclick="selectElement('fire')" data-el="fire" class="el-btn tactile-btn py-2 px-2 rounded-lg text-xs text-orange-400 flex flex-col items-center gap-1">
+                            <span>🔥</span>
+                            <span>Olov</span>
+                        </button>
+                        <button onclick="selectElement('acid')" data-el="acid" class="el-btn tactile-btn py-2 px-2 rounded-lg text-xs text-lime-400 flex flex-col items-center gap-1">
+                            <span>🧪</span>
+                            <span>Kislota</span>
+                        </button>
+                        <button onclick="selectElement('mercury')" data-el="mercury" class="el-btn tactile-btn py-2 px-2 rounded-lg text-xs text-slate-200 flex flex-col items-center gap-1">
+                            <span>☿️</span>
+                            <span>Simob</span>
+                        </button>
+                        <button onclick="selectElement('ice')" data-el="ice" class="el-btn tactile-btn py-2 px-2 rounded-lg text-xs text-cyan-200 flex flex-col items-center gap-1">
+                            <span>❄️</span>
+                            <span>Muz</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CRT Reaktor Ekrani -->
+                <div class="crt-screen rounded-xl w-full h-[320px] sm:h-[360px] my-1">
+                    <canvas id="alchemy-canvas" class="w-full h-full block cursor-crosshair touch-none"></canvas>
+                    <div class="absolute top-2.5 left-3 text-[11px] text-emerald-400/80 pointer-events-none">
+                        REAKSIYA: Qum+Olov=Shisha | Suv+Muz=Muzlash | Kislota=Eritish
+                    </div>
+                </div>
+
+                <!-- Pastki Boshqaruv: Cho'tka o'lchami, Pauza, Tozalash -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 px-2">
+                    <div class="flex items-center gap-3">
+                        <label class="text-xs text-stone-300">Oqim Kengligi:</label>
+                        <input type="range" id="brush-size" min="1" max="8" value="3" class="analog-fader w-28 sm:w-36" oninput="document.getElementById('brush-val').textContent = this.value">
+                        <span id="brush-val" class="text-xs font-bold text-amber-400">3</span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button id="alchemy-pause-btn" onclick="toggleAlchemyPause()" class="tactile-btn px-3.5 py-2 rounded-lg text-xs text-amber-200">
+                            ⏸ Muzlatish
+                        </button>
+                        <button onclick="seedAlchemyDemo()" class="tactile-btn px-3.5 py-2 rounded-lg text-xs text-emerald-300">
+                            ✨ Tajriba
+                        </button>
+                        <button onclick="clearAlchemyGrid()" class="tactile-btn px-3.5 py-2 rounded-lg text-xs text-rose-300">
+                            🗑 Tozalash
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MODUL 2: NIXIE VAQT MASHINASI & RITM SEKVENSER (5 ustun) -->
+            <section class="xl:col-span-5 analog-chassis rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-5">
+                <div class="screw absolute top-2.5 left-2.5"></div>
+                <div class="screw absolute top-2.5 right-2.5"></div>
+
+                <!-- Nixie Soat va Sekundomer Qismi -->
+                <div class="px-1">
+                    <span class="text-[11px] text-[#d4a359] uppercase tracking-widest block">MODUL 02 // XRONOMETR VA RITM BLOKI</span>
+                    <h2 class="font-display text-lg sm:text-xl font-bold text-[#f3ebd9] mb-3">Nixie-Tube Soat & Sekundomer</h2>
+
+                    <!-- Nixie Lampalar Qatori -->
+                    <div class="bg-[#12100e] p-3.5 rounded-xl border border-[#3d362f] flex flex-col items-center">
+                        <div class="text-[10px] text-amber-500/80 uppercase tracking-widest mb-2">Mahalliy Vaqt (Toshkent / GMT+5)</div>
+                        <div class="flex items-center gap-1.5 sm:gap-2" id="nixie-clock-display">
+                            <div class="nixie-tube w-10 h-14 sm:w-12 sm:h-16 rounded-lg flex items-center justify-center text-2xl sm:text-3xl font-bold" id="nx-h1">0</div>
+                            <div class="nixie-tube w-10 h-14 sm:w-12 sm:h-16 rounded-lg flex items-center justify-center text-2xl sm:text-3xl font-bold" id="nx-h2">0</div>
+                            <span class="text-amber-500 text-2xl font-bold animate-pulse">:</span>
+                            <div class="nixie-tube w-10 h-14 sm:w-12 sm:h-16 rounded-lg flex items-center justify-center text-2xl sm:text-3xl font-bold" id="nx-m1">0</div>
+                            <div class="nixie-tube w-10 h-14 sm:w-12 sm:h-16 rounded-lg flex items-center justify-center text-2xl sm:text-3xl font-bold" id="nx-m2">0</div>
+                            <span class="text-amber-500 text-2xl font-bold animate-pulse">:</span>
+                            <div class="nixie-tube w-10 h-14 sm:w-12 sm:h-16 rounded-lg flex items-center justify-center text-2xl sm:text-3xl font-bold" id="nx-s1">0</div>
+                            <div class="nixie-tube w-10 h-14 sm:w-12 sm:h-16 rounded-lg flex items-center justify-center text-2xl sm:text-3xl font-bold" id="nx-s2">0</div>
+                        </div>
+
+                        <!-- Taktil Sekundomer -->
+                        <div class="w-full mt-4 pt-3 border-t border-[#2c2621] flex flex-wrap items-center justify-between gap-2">
+                            <div class="font-retro text-lg sm:text-xl text-emerald-400 font-bold tracking-wider" id="stopwatch-display">00:00.00</div>
+                            <div class="flex items-center gap-1.5">
+                                <button id="sw-start-btn" onclick="toggleStopwatch()" class="tactile-btn px-3 py-1.5 rounded text-xs text-emerald-300 font-bold">▶ Boshlash</button>
+                                <button onclick="recordStopwatchLap()" class="tactile-btn px-2.5 py-1.5 rounded text-xs text-amber-300">🚩 Bosqich</button>
+                                <button onclick="resetStopwatch()" class="tactile-btn px-2.5 py-1.5 rounded text-xs text-rose-300">↺ Nol</button>
+                            </div>
+                        </div>
+                        <div id="stopwatch-laps" class="w-full max-h-16 overflow-y-auto mt-2 text-[11px] text-stone-400 space-y-0.5"></div>
+                    </div>
+                </div>
+
+                <!-- Mexanik Ritm Sekvenser (8 Qadamli Drum Machine) -->
+                <div class="bg-[#161412] p-3.5 rounded-xl border border-[#3d362f] space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-[#d4a359] uppercase">🥁 Analog Ritm Mashinasi</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] text-stone-400">BPM: <strong id="bpm-val" class="text-amber-400">115</strong></span>
+                            <input type="range" id="seq-bpm" min="70" max="180" value="115" class="analog-fader w-20" oninput="updateSeqBpm(this.value)">
+                            <button id="seq-play-btn" onclick="toggleSequencer()" class="tactile-btn px-3 py-1 rounded text-xs text-emerald-300 font-bold">▶ Ritm</button>
+                        </div>
+                    </div>
+
+                    <!-- 4 ta Asbob x 8 ta Qadam Setkasi -->
+                    <div id="sequencer-grid" class="space-y-2 text-[11px]">
+                        <!-- JS orqali generatsiya qilinadi -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- 2-QATOR: 3D TEL-KARKAS GEOMETRIYA (CHAP) VA MORZE TELEGRAFI + SHIFRLASH (O'NG) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- MODUL 3: 3D TEL-KARKAS VA OPTIK ILLUZIYA GENERATORI (6 ustun) -->
+            <section class="lg:col-span-6 analog-chassis rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+                <div class="screw absolute top-2.5 left-2.5"></div>
+                <div class="screw absolute top-2.5 right-2.5"></div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+                    <div>
+                        <span class="text-[11px] text-[#d4a359] uppercase tracking-widest block">MODUL 03 // VEKTOR OSSILLOGRAF</span>
+                        <h2 class="font-display text-lg sm:text-xl font-bold text-[#f3ebd9]">3D Tel-Karkas (Wireframe) Modellar</h2>
+                    </div>
+                    <!-- Shakl Tanlash -->
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="setWireShape('tesseract')" data-shape="tesseract" class="shape-btn tactile-btn active-amber px-2.5 py-1.5 rounded text-xs">Giperkub</button>
+                        <button onclick="setWireShape('dna')" data-shape="dna" class="shape-btn tactile-btn px-2.5 py-1.5 rounded text-xs text-emerald-300">DNK Spirali</button>
+                        <button onclick="setWireShape('torus')" data-shape="torus" class="shape-btn tactile-btn px-2.5 py-1.5 rounded text-xs text-amber-300">Torus Tuguni</button>
+                        <button onclick="setWireShape('octa')" data-shape="octa" class="shape-btn tactile-btn px-2.5 py-1.5 rounded text-xs text-cyan-300">Kristall</button>
+                    </div>
+                </div>
+
+                <!-- 3D Vektor CRT Ekrani -->
+                <div class="crt-screen rounded-xl w-full h-[290px] sm:h-[320px] relative">
+                    <canvas id="wireframe-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing touch-none"></canvas>
+                    <div class="absolute bottom-2.5 left-3 text-[11px] text-emerald-400/80 pointer-events-none">
+                        🖱 Sichqoncha bilan sudrab aylantiring • G‘ildirak bilan yaqinlashtiring
+                    </div>
+                </div>
+
+                <!-- 3D Boshqaruv Slayderlari -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 px-1 items-center">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs text-stone-300">Tezlik:</span>
+                        <input type="range" id="wire-speed" min="0" max="5" step="0.2" value="1.4" class="analog-fader w-full">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs text-stone-300">Masshtab:</span>
+                        <input type="range" id="wire-zoom" min="0.5" max="2.2" step="0.1" value="1.1" class="analog-fader w-full">
+                    </div>
+                    <div class="flex justify-end">
+                        <button id="phosphor-trail-btn" onclick="togglePhosphorTrails()" class="tactile-btn active-amber w-full sm:w-auto px-3 py-1.5 rounded text-xs">
+                            ✨ Fosfor Izi: YONIQ
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MODUL 4: MAXFIY SHIFR VA MORZE TELEGRAFI (6 ustun) -->
+            <section class="lg:col-span-6 analog-chassis rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+                <div class="screw absolute top-2.5 left-2.5"></div>
+                <div class="screw absolute top-2.5 right-2.5"></div>
+
+                <div class="flex items-center justify-between gap-3 px-1">
+                    <div>
+                        <span class="text-[11px] text-[#d4a359] uppercase tracking-widest block">MODUL 04 // KRIPTO-TELEGRAF</span>
+                        <h2 class="font-display text-lg sm:text-xl font-bold text-[#f3ebd9]">Maxfiy Shifr & Morze Uzatgich</h2>
+                    </div>
+
+                    <!-- Jonli Telegraf Lampasi -->
+                    <div class="flex items-center gap-2.5 bg-[#141210] px-3 py-2 rounded-xl border border-[#3d362f]">
+                        <div id="morse-lamp" class="telegraph-lamp w-6 h-6 rounded-full"></div>
+                        <span class="text-[11px] text-amber-300 font-bold">SIGNAL</span>
+                    </div>
+                </div>
+
+                <!-- Shifrlash Usulini Tanlash -->
+                <div class="flex flex-wrap items-center gap-2 px-1">
+                    <button onclick="setCipherMode('morse')" data-cipher="morse" class="cipher-btn tactile-btn active-amber px-3 py-1.5 rounded text-xs">📡 Morze Alifbosi</button>
+                    <button onclick="setCipherMode('caesar')" data-cipher="caesar" class="cipher-btn tactile-btn px-3 py-1.5 rounded text-xs text-amber-200">🏛 Sezar Shifri</button>
+                    <button onclick="setCipherMode('binary')" data-cipher="binary" class="cipher-btn tactile-btn px-3 py-1.5 rounded text-xs text-emerald-300">01 Binar Kod</button>
+                    <button onclick="setCipherMode('reverse')" data-cipher="reverse" class="cipher-btn tactile-btn px-3 py-1.5 rounded text-xs text-cyan-300">⇄ Teskari Matn</button>
+                </div>
+
+                <!-- Sezar Siljish Slayderi (Faqat Sezar tanlanganda ko'rinadi) -->
+                <div id="caesar-controls" class="hidden bg-[#141210] px-3.5 py-2 rounded-lg border border-[#3d362f] flex items-center justify-between gap-3">
+                    <span class="text-xs text-amber-300">Alifbo Siljishi (Kalit): <strong id="caesar-shift-val">3</strong></span>
+                    <input type="range" id="caesar-shift" min="1" max="25" value="3" class="analog-fader w-40" oninput="document.getElementById('caesar-shift-val').textContent = this.value; processCipher();">
+                </div>
+
+                <!-- Kirish va Chiqish Maydonlari -->
+                <div class="space-y-3 px-1">
+                    <div>
+                        <label class="text-[11px] text-stone-400 block mb-1">OCHIQ MATN (O‘zbek / Lotin harflari):</label>
+                        <input type="text" id="cipher-input" value="SALOM TOSHKENT 2026" oninput="processCipher()" placeholder="Shifrlash uchun matn yozing..." class="w-full bg-[#12100e] border border-[#4a423a] focus:border-amber-400 rounded-lg px-3.5 py-2.5 text-sm text-[#f3ebd9] focus:outline-none">
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-[11px] text-emerald-400">SHIFRLANGAN NATIJA:</label>
+                            <button onclick="copyCipherOutput()" class="text-[11px] text-amber-300 hover:underline">📋 Nusxa olish</button>
+                        </div>
+                        <textarea id="cipher-output" rows="3" readonly class="w-full bg-[#0a120c] border border-[#2f4534] rounded-lg px-3.5 py-2 text-sm text-emerald-400 font-mono focus:outline-none select-all"></textarea>
+                    </div>
+                </div>
+
+                <!-- Morze Telegraf Tugmalari -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1 px-1">
+                    <button id="play-morse-btn" onclick="playMorseTransmission()" class="tactile-btn active-amber px-4 py-2 rounded-lg text-xs uppercase tracking-wider flex items-center gap-2">
+                        <span>📻</span> Morzeni Eshitish va Uzatish
+                    </button>
+                    <button onclick="stopMorseTransmission()" class="tactile-btn px-3.5 py-2 rounded-lg text-xs text-rose-300">
+                        ⏹ To‘xtatish
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- 3-QATOR: PUNCH-CARD VAZIFALAR VA QAYDLAR TIZIMI -->
+        <section class="analog-chassis rounded-2xl p-4 sm:p-6">
+            <div class="screw absolute top-2.5 left-2.5"></div>
+            <div class="screw absolute top-2.5 right-2.5"></div>
+            <div class="screw absolute bottom-2.5 left-2.5"></div>
+            <div class="screw absolute bottom-2.5 right-2.5"></div>
+
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5 px-2">
+                <div>
+                    <span class="text-[11px] text-[#d4a359] uppercase tracking-widest block">MODUL 05 // MEXANIK PERFO-KARTA ARXIVI</span>
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-[#f3ebd9]">Perfo-Karta Qaydlar & Vazifalar Mashinasi</h2>
+                    <p class="text-xs text-stone-400 mt-0.5">Karta ustiga bosing — bajarilganlik teshigi (perforatsiya) uriladi. Barcha ma’lumotlar qurilmada saqlanadi.</p>
+                </div>
+
+                <!-- Filtrlash Tugmalari -->
+                <div class="flex items-center gap-2">
+                    <button onclick="setCardFilter('all')" data-filter="all" class="filter-btn tactile-btn active-amber px-3 py-1.5 rounded text-xs">Barchasi (<span id="count-all">0</span>)</button>
+                    <button onclick="setCardFilter('active')" data-filter="active" class="filter-btn tactile-btn px-3 py-1.5 rounded text-xs text-amber-200">Faol</button>
+                    <button onclick="setCardFilter('done')" data-filter="done" class="filter-btn tactile-btn px-3 py-1.5 rounded text-xs text-emerald-300">Teshilgan</button>
+                </div>
+            </div>
+
+            <!-- Yangi Perfo-Karta Zarb Qilish Formasi -->
+            <form onsubmit="stampNewPunchCard(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-6 px-2">
+                <input type="text" id="card-text-input" required placeholder="Yangi laboratoriya qaydi yoki vazifani kiriting..." class="sm:col-span-7 bg-[#12100e] border-2 border-[#4a423a] focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-[#f3ebd9] focus:outline-none">
+                
+                <select id="card-dept-select" class="sm:col-span-3 bg-[#12100e] border-2 border-[#4a423a] focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs text-amber-300 focus:outline-none">
+                    <option value="ALXIMIYA BO‘LIMI">⚗️ Alximiya Bo‘limi</option>
+                    <option value="KRIPTOGRAFIYA">🔐 Kriptografiya</option>
+                    <option value="MEXANIKA SEXI">⚙️ Mexanika Sexi</option>
+                    <option value="SHAXSIY ARXIV">📜 Shaxsiy Arxiv</option>
+                </select>
+
+                <button type="submit" class="sm:col-span-2 tactile-btn active-amber py-2.5 px-4 rounded-xl text-xs uppercase tracking-wider font-extrabold">
+                    🔨 Zarb Qilish
+                </button>
+            </form>
+
+            <!-- Perfo-Kartalar To'plami -->
+            <div id="punch-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 px-2">
+                <!-- JS orqali perfo-kartalar yaratiladi -->
+            </div>
+        </section>
+
+        <!-- PASTKI KONSOL YORLIG'I -->
+        <footer class="text-center text-xs text-stone-500 py-2">
+            XRONO-ALXIMIYA LABORATORIYASI • Barcha mexanik va elektron tizimlar avtonom rejimda ishlamoqda
+        </footer>
+    </div>
+
+    <!-- TO'LIQ INTERAKTIV JAVASCRIPT LOGIKASI -->
+    <script>
+        /* ==========================================================================
+           1. WEB AUDIO API MEXANIK VA ANALOG TOVUSH SINTEZATORI
+           ========================================================================== */
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function getAudioCtx() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function toggleMasterSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-master-btn');
+            const icon = document.getElementById('sound-icon');
+            const label = document.getElementById('sound-label');
+            if (soundEnabled) {
+                btn.classList.add('active-amber');
+                icon.textContent = '🔊';
+                label.textContent = 'Tovush: Yoqilgan';
+                playMechanicalClick(520);
+            } else {
+                btn.classList.remove('active-amber');
+                icon.textContent = '🔇';
+                label.textContent = 'Tovush: O‘chirilgan';
+            }
+        }
+
+        // Mexanik tugma bosilishi tovushi
+        function playMechanicalClick(freq = 320) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(60, ctx.currentTime + 0.045);
+
+                gain.gain.setValueAtTime(0.18, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.05);
+            } catch (e) {}
+        }
+
+        // Perfo-karta zarb qilish (stamper) tovushi
+        function playPunchStampSound() {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(160, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(38, ctx.currentTime + 0.12);
+
+                gain.gain.setValueAtTime(0.28, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.13);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.14);
+            } catch (e) {}
+        }
+
+        // Qog'oz lenta bildirishnomasi
+        function showPaperToast(msg) {
+            const box = document.getElementById('ticker-toast');
+            const el = document.createElement('div');
+            el.className = 'bg-[#f3ebd9] text-[#1f1c18] border-l-4 border-[#d97706] px-4 py-2.5 rounded shadow-xl text-xs font-bold tracking-tight transform transition-all duration-300 translate-y-3 opacity-0';
+            el.textContent = '📟 ' + msg;
+            box.appendChild(el);
+            requestAnimationFrame(() => el.classList.remove('translate-y-3', 'opacity-0'));
+            setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => el.remove(), 300);
+            }, 2600);
+        }
+
+        /* ==========================================================================
+           2. TAKTIL ALXIMIYA VA KIMYO QOZONI (CELLULAR AUTOMATA PHYSICS)
+           ========================================================================== */
+        const alchCanvas = document.getElementById('alchemy-canvas');
+        const alchCtx = alchCanvas.getContext('2d');
+        const CELL_SIZE = 4;
+        let cols = 150, rows = 85;
+        let grid = [];
+        let currentElement = 'sand';
+        let alchemyPaused = false;
+        let isDrawingAlchemy = false;
+
+        // Element turlari: 0=Bo'sh, 1=Oltin Qum, 2=Suv, 3=Olov, 4=Kislota, 5=Simob, 6=Muz, 7=Shisha (Qum+Olov), 8=Bug'
+        const EL_MAP = { empty: 0, sand: 1, water: 2, fire: 3, acid: 4, mercury: 5, ice: 6, glass: 7, steam: 8 };
+        const EL_COLORS = {
+            1: ['#f59e0b', '#fbbf24', '#d97706'], // Oltin qum
+            2: ['#0ea5e9', '#38bdf8', '#0284c7'], // Suv
+            3: ['#f97316', '#ef4444', '#facc15'], // Olov
+            4: ['#84cc16', '#a3e635', '#4ade80'], // Kislota
+            5: ['#cbd5e1', '#e2e8f0', '#94a3b8'], // Simob
+            6: ['#a5f3fc', '#cffafe', '#67e8f9'], // Muz
+            7: ['#94a3b8', '#cbd5e1', '#64748b'], // Shisha
+            8: ['rgba(226,232,240,0.45)', 'rgba(203,213,225,0.35)'] // Bug'
+        };
+
+        function initAlchemyGrid() {
+            const rect = alchCanvas.parentElement.getBoundingClientRect();
+            alchCanvas.width = Math.floor((rect.width || 600) / CELL_SIZE) * CELL_SIZE;
+            alchCanvas.height = Math.floor((rect.height || 340) / CELL_SIZE) * CELL_SIZE;
+            cols = Math.floor(alchCanvas.width / CELL_SIZE);
+            rows = Math.floor(alchCanvas.height / CELL_SIZE);
+            grid = Array.from({ length: rows }, () => new Uint8Array(cols));
+            seedAlchemyDemo();
+        }
+
+        function seedAlchemyDemo() {
+            playMechanicalClick(420);
+            grid = Array.from({ length: rows }, () => new Uint8Array(cols));
+            // Pastda suv havzasi va qum tepaligi yaratish
+            for (let y = rows - 18; y < rows - 2; y++) {
+                for (let x = 15; x < Math.floor(cols * 0.45); x++) {
+                    if (Math.random() > 0.1) grid[y][x] = EL_MAP.sand;
+                }
+                for (let x = Math.floor(cols * 0.52); x < cols - 15; x++) {
+                    grid[y][x] = EL_MAP.water;
+                }
+            }
+            // Tepada muz bo'lagi
+            for (let y = 12; y < 22; y++) {
+                for (let x = Math.floor(cols * 0.62); x < Math.floor(cols * 0.78); x++) {
+                    grid[y][x] = EL_MAP.ice;
+                }
+            }
+        }
+
+        function clearAlchemyGrid() {
+            playMechanicalClick(220);
+            grid = Array.from({ length: rows }, () => new Uint8Array(cols));
+            showPaperToast('Reaktor qozoni tozalandi');
+        }
+
+        function toggleAlchemyPause() {
+            alchemyPaused = !alchemyPaused;
+            playMechanicalClick(360);
+            const btn = document.getElementById('alchemy-pause-btn');
+            btn.textContent = alchemyPaused ? '▶ Davom etish' : '⏸ Muzlatish';
+            btn.classList.toggle('active-amber', alchemyPaused);
+        }
+
+        function selectElement(elName) {
+            currentElement = elName;
+            playMechanicalClick(480);
+            document.querySelectorAll('.el-btn').forEach(btn => {
+                btn.classList.toggle('active-amber', btn.dataset.el === elName);
+            });
+        }
+
+        function pourElementAt(clientX, clientY) {
+            const rect = alchCanvas.getBoundingClientRect();
+            const gx = Math.floor((clientX - rect.left) / CELL_SIZE);
+            const gy = Math.floor((clientY - rect.top) / CELL_SIZE);
+            const radius = parseInt(document.getElementById('brush-size').value);
+            const id = EL_MAP[currentElement];
+
+            for (let dy = -radius; dy <= radius; dy++) {
+                for (let dx = -radius; dx <= radius; dx++) {
+                    if (dx * dx + dy * dy <= radius * radius) {
+                        const nx = gx + dx;
+                        const ny = gy + dy;
+                        if (nx >= 0 && nx < cols && ny >= 0 && ny < rows) {
+                            if (id === EL_MAP.fire || id === EL_MAP.ice || grid[ny][nx] === 0 || Math.random() > 0.4) {
+                                grid[ny][nx] = id;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        alchCanvas.addEventListener('pointerdown', (e) => {
+            isDrawingAlchemy = true;
+            pourElementAt(e.clientX, e.clientY);
+        });
+        window.addEventListener('pointerup', () => isDrawingAlchemy = false);
+        alchCanvas.addEventListener('pointermove', (e) => {
+            if (isDrawingAlchemy) pourElementAt(e.clientX, e.clientY);
+        });
+
+        function updateAlchemyPhysics() {
+            if (alchemyPaused) return;
+            const updated = Array.from({ length: rows }, () => new Uint8Array(cols));
+
+            for (let y = rows - 1; y >= 0; y--) {
+                const leftToRight = Math.random() > 0.5;
+                for (let i = 0; i < cols; i++) {
+                    const x = leftToRight ? i : cols - 1 - i;
+                    const type = grid[y][x];
+                    if (type === 0) continue;
+
+                    const dir = Math.random() > 0.5 ? 1 : -1;
+
+                    // 1. OLTIN QUM
+                    if (type === EL_MAP.sand) {
+                        if (y + 1 < rows && (grid[y + 1][x] === 0 || grid[y + 1][x] === EL_MAP.water || grid[y + 1][x] === EL_MAP.steam)) {
+                            const below = grid[y + 1][x];
+                            grid[y + 1][x] = EL_MAP.sand;
+                            grid[y][x] = below === EL_MAP.water ? EL_MAP.water : 0;
+                        } else if (y + 1 < rows && x + dir >= 0 && x + dir < cols && (grid[y + 1][x + dir] === 0 || grid[y + 1][x + dir] === EL_MAP.water)) {
+                            const diag = grid[y + 1][x + dir];
+                            grid[y + 1][x + dir] = EL_MAP.sand;
+                            grid[y][x] = diag === EL_MAP.water ? EL_MAP.water : 0;
+                        }
+                    }
+                    // 2. SUV
+                    else if (type === EL_MAP.water) {
+                        // Muz yonida bo'lsa muzlashi mumkin
+                        if (y > 0 && grid[y - 1][x] === EL_MAP.ice && Math.random() < 0.03) {
+                            grid[y][x] = EL_MAP.ice;
+                            continue;
+                        }
+                        if (y + 1 < rows && grid[y + 1][x] === 0) {
+                            grid[y + 1][x] = EL_MAP.water;
+                            grid[y][x] = 0;
+                        } else if (y + 1 < rows && x + dir >= 0 && x + dir < cols && grid[y + 1][x + dir] === 0) {
+                            grid[y + 1][x + dir] = EL_MAP.water;
+                            grid[y][x] = 0;
+                        } else if (x + dir >= 0 && x + dir < cols && grid[y][x + dir] === 0) {
+                            grid[y][x + dir] = EL_MAP.water;
+                            grid[y][x] = 0;
+                        }
+                    }
+                    // 3. OLOV
+                    else if (type === EL_MAP.fire) {
+                        if (Math.random() < 0.08) {
+                            grid[y][x] = 0;
+                            continue;
+                        }
+                        // Atrofdagi moddalar bilan reaksiya
+                        const ny = y - 1;
+                        if (ny >= 0) {
+                            const target = grid[ny][x];
+                            if (target === EL_MAP.water) {
+                                grid[y][x] = EL_MAP.steam;
+                                grid[ny][x] = EL_MAP.steam;
+                                continue;
+                            } else if (target === EL_MAP.sand && Math.random() < 0.15) {
+                                grid[ny][x] = EL_MAP.glass;
+                            } else if (target === EL_MAP.ice) {
+                                grid[ny][x] = EL_MAP.water;
+                                grid[y][x] = 0;
+                                continue;
+                            } else if (target === 0) {
+                                const sway = x + (Math.floor(Math.random() * 3) - 1);
+                                if (sway >= 0 && sway < cols && grid[ny][sway] === 0) {
+                                    grid[ny][sway] = EL_MAP.fire;
+                                    grid[y][x] = 0;
+                                }
+                            }
+                        }
+                    }
+                    // 4. KISLOTA (Boshqa moddalarni eritadi)
+                    else if (type === EL_MAP.acid) {
+                        if (y + 1 < rows) {
+                            const below = grid[y + 1][x];
+                            if (below === 0) {
+                                grid[y + 1][x] = EL_MAP.acid;
+                                grid[y][x] = 0;
+                            } else if (below !== EL_MAP.acid && below !== EL_MAP.glass) {
+                                if (Math.random() < 0.25) {
+                                    grid[y + 1][x] = EL_MAP.steam;
+                                    grid[y][x] = 0;
+                                }
+                            } else if (x + dir >= 0 && x + dir < cols && grid[y][x + dir] === 0) {
+                                grid[y][x + dir] = EL_MAP.acid;
+                                grid[y][x] = 0;
+                            }
+                        }
+                    }
+                    // 5. SIMOB (Og'ir suyuq metall)
+                    else if (type === EL_MAP.mercury) {
+                        if (y + 1 < rows && (grid[y + 1][x] === 0 || grid[y + 1][x] === EL_MAP.water || grid[y + 1][x] === EL_MAP.sand)) {
+                            const below = grid[y + 1][x];
+                            grid[y + 1][x] = EL_MAP.mercury;
+                            grid[y][x] = below;
+                        } else if (x + dir >= 0 && x + dir < cols && grid[y][x + dir] === 0) {
+                            grid[y][x + dir] = EL_MAP.mercury;
+                            grid[y][x] = 0;
+                        }
+                    }
+                    // 8. BUG' (Tepaga ko'tariladi va yo'qoladi)
+                    else if (type === EL_MAP.steam) {
+                        if (y - 1 >= 0 && grid[y - 1][x] === 0) {
+                            grid[y - 1][x] = EL_MAP.steam;
+                            grid[y][x] = 0;
+                        } else if (Math.random() < 0.06) {
+                            grid[y][x] = 0;
+                        }
+                    }
+                }
+            }
+        }
+
+        function renderAlchemyCanvas() {
+            updateAlchemyPhysics();
+            alchCtx.fillStyle = '#071009';
+            alchCtx.fillRect(0, 0, alchCanvas.width, alchCanvas.height);
+
+            let activeParticles = 0;
+            for (let y = 0; y < rows; y++) {
+                for (let x = 0; x < cols; x++) {
+                    const t = grid[y][x];
+                    if (t !== 0) {
+                        activeParticles++;
+                        const palette = EL_COLORS[t] || ['#ffffff'];
+                        alchCtx.fillStyle = palette[(x + y) % palette.length];
+                        alchCtx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+                    }
+                }
+            }
+            document.getElementById('alchemy-count').textContent = activeParticles;
+            requestAnimationFrame(renderAlchemyCanvas);
+        }
+
+        /* ==========================================================================
+           3. NIXIE SOAT, SEKUNDOMER VA RITM SEKVENSER
+           ========================================================================== */
+        function updateNixieClock() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            const s = String(now.getSeconds()).padStart(2, '0');
+
+            document.getElementById('nx-h1').textContent = h[0];
+            document.getElementById('nx-h2').textContent = h[1];
+            document.getElementById('nx-m1').textContent = m[0];
+            document.getElementById('nx-m2').textContent = m[1];
+            document.getElementById('nx-s1').textContent = s[0];
+            document.getElementById('nx-s2').textContent = s[1];
+        }
+        setInterval(updateNixieClock, 1000);
+        updateNixieClock();
+
+        // Sekundomer logikasi
+        let swRunning = false;
+        let swElapsed = 0;
+        let swLastTime = 0;
+        let swInterval = null;
+        let lapCounter = 0;
+
+        function formatStopwatch(ms) {
+            const totalSec = Math.floor(ms / 1000);
+            const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+            const secs = String(totalSec % 60).padStart(2, '0');
+            const centi = String(Math.floor((ms % 1000) / 10)).padStart(2, '0');
+            return `${mins}:${secs}.${centi}`;
+        }
+
+        function toggleStopwatch() {
+            playMechanicalClick(450);
+            const btn = document.getElementById('sw-start-btn');
+            if (!swRunning) {
+                swRunning = true;
+                swLastTime = performance.now();
+                btn.textContent = '⏸ Pauza';
+                btn.classList.add('active-amber');
+                swInterval = setInterval(() => {
+                    const now = performance.now();
+                    swElapsed += now - swLastTime;
+                    swLastTime = now;
+                    document.getElementById('stopwatch-display').textContent = formatStopwatch(swElapsed);
+                }, 30);
+            } else {
+                swRunning = false;
+                clearInterval(swInterval);
+                btn.textContent = '▶ Davom';
+                btn.classList.remove('active-amber');
+            }
+        }
+
+        function recordStopwatchLap() {
+            if (swElapsed === 0) return;
+            playMechanicalClick(600);
+            lapCounter++;
+            const lapsBox = document.getElementById('stopwatch-laps');
+            const row = document.createElement('div');
+            row.className = 'flex justify-between border-b border-stone-800/70 pb-0.5';
+            row.innerHTML = `<span>Bosqich #${lapCounter}</span><span class="text-amber-300">${formatStopwatch(swElapsed)}</span>`;
+            lapsBox.prepend(row);
+        }
+
+        function resetStopwatch() {
+            playMechanicalClick(250);
+            swRunning = false;
+            clearInterval(swInterval);
+            swElapsed = 0;
+            lapCounter = 0;
+            document.getElementById('stopwatch-display').textContent = '00:00.00';
+            document.getElementById('stopwatch-laps').innerHTML = '';
+            const btn = document.getElementById('sw-start-btn');
+            btn.textContent = '▶ Boshlash';
+            btn.classList.remove('active-amber');
+        }
+
+        // 8-Qadamli Ritm Sekvenser (Drum Machine)
+        const seqTracks = [
+            { name: 'BASS (Kick)', pattern: [1, 0, 0, 0, 1, 0, 1, 0] },
+            { name: 'ZARBA (Snare)', pattern: [0, 0, 1, 0, 0, 0, 1, 0] },
+            { name: 'TARELLA (Hat)', pattern: [1, 1, 1, 1, 1, 1, 1, 1] },
+            { name: 'QO‘NG‘IROQ', pattern: [0, 0, 0, 1, 0, 1, 0, 0] }
+        ];
+        let seqPlaying = false;
+        let seqStep = 0;
+        let seqTimer = null;
+        let seqBpm = 115;
+
+        function renderSequencerGrid() {
+            const container = document.getElementById('sequencer-grid');
+            container.innerHTML = seqTracks.map((track, tIdx) => `
+                <div class="flex items-center justify-between gap-2">
+                    <span class="w-24 text-stone-300 truncate font-bold">${track.name}</span>
+                    <div class="grid grid-cols-8 gap-1.5 flex-grow">
+                        ${track.pattern.map((val, sIdx) => `
+                            <button onclick="toggleSeqStep(${tIdx}, ${sIdx})" id="seq-${tIdx}-${sIdx}"
+                                class="seq-step h-7 rounded bg-[#26221e] border border-[#4a423a] ${val ? 'active-step' : ''}"></button>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleSeqStep(tIdx, sIdx) {
+            seqTracks[tIdx].pattern[sIdx] = seqTracks[tIdx].pattern[sIdx] ? 0 : 1;
+            const el = document.getElementById(`seq-${tIdx}-${sIdx}`);
+            el.classList.toggle('active-step', !!seqTracks[tIdx].pattern[sIdx]);
+            playMechanicalClick(500);
+        }
+
+        function playDrumSound(trackIdx) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                if (trackIdx === 0) { // Kick
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(140, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(36, ctx.currentTime + 0.16);
+                    gain.gain.setValueAtTime(0.45, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+                } else if (trackIdx === 1) { // Snare
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(240, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(90, ctx.currentTime + 0.12);
+                    gain.gain.setValueAtTime(0.28, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.13);
+                } else if (trackIdx === 2) { // Hi-Hat
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(1400, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.07, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+                } else { // Bell
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+                }
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.26);
+            } catch (e) {}
+        }
+
+        function stepSequencerLoop() {
+            document.querySelectorAll('.seq-step').forEach(b => b.classList.remove('current-col'));
+            seqTracks.forEach((track, tIdx) => {
+                const btn = document.getElementById(`seq-${tIdx}-${seqStep}`);
+                if (btn) btn.classList.add('current-col');
+                if (track.pattern[seqStep]) playDrumSound(tIdx);
+            });
+            seqStep = (seqStep + 1) % 8;
+        }
+
+        function toggleSequencer() {
+            const btn = document.getElementById('seq-play-btn');
+            if (!seqPlaying) {
+                seqPlaying = true;
+                btn.textContent = '⏹ To‘xtat';
+                btn.classList.add('active-amber');
+                const intervalMs = (60 / seqBpm / 2) * 1000;
+                stepSequencerLoop();
+                seqTimer = setInterval(stepSequencerLoop, intervalMs);
+            } else {
+                seqPlaying = false;
+                clearInterval(seqTimer);
+                document.querySelectorAll('.seq-step').forEach(b => b.classList.remove('current-col'));
+                btn.textContent = '▶ Ritm';
+                btn.classList.remove('active-amber');
+            }
+        }
+
+        function updateSeqBpm(val) {
+            seqBpm = parseInt(val);
+            document.getElementById('bpm-val').textContent = seqBpm;
+            if (seqPlaying) {
+                clearInterval(seqTimer);
+                const intervalMs = (60 / seqBpm / 2) * 1000;
+                seqTimer = setInterval(stepSequencerLoop, intervalMs);
+            }
+        }
+
+        /* ==========================================================================
+           4. 3D TEL-KARKAS (WIREFRAME) VEKTOR OSSILLOGRAF
+           ========================================================================== */
+        const wireCanvas = document.getElementById('wireframe-canvas');
+        const wireCtx = wireCanvas.getContext('2d');
+        let currentShape = 'tesseract';
+        let phosphorTrails = true;
+        let rotX = 0.5, rotY = 0.6, rotW = 0;
+        let isDraggingWire = false;
+        let lastWireX = 0, lastWireY = 0;
+
+        function resizeWireCanvas() {
+            const rect = wireCanvas.parentElement.getBoundingClientRect();
+            wireCanvas.width = rect.width || 500;
+            wireCanvas.height = rect.height || 300;
+        }
+
+        function setWireShape(shape) {
+            currentShape = shape;
+            playMechanicalClick(540);
+            document.querySelectorAll('.shape-btn').forEach(b => {
+                b.classList.toggle('active-amber', b.dataset.shape === shape);
+            });
+        }
+
+        function togglePhosphorTrails() {
+            phosphorTrails = !phosphorTrails;
+            playMechanicalClick(390);
+            const btn = document.getElementById('phosphor-trail-btn');
+            btn.textContent = phosphorTrails ? '✨ Fosfor Izi: YONIQ' : '✨ Fosfor Izi: O‘CHIQ';
+            btn.classList.toggle('active-amber', phosphorTrails);
+        }
+
+        wireCanvas.addEventListener('pointerdown', (e) => {
+            isDraggingWire = true;
+            lastWireX = e.clientX;
+            lastWireY = e.clientY;
+        });
+        window.addEventListener('pointerup', () => isDraggingWire = false);
+        wireCanvas.addEventListener('pointermove', (e) => {
+            if (!isDraggingWire) return;
+            rotY += (e.clientX - lastWireX) * 0.01;
+            rotX += (e.clientY - lastWireY) * 0.01;
+            lastWireX = e.clientX;
+            lastWireY = e.clientY;
+        });
+        wireCanvas.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const zoomEl = document.getElementById('wire-zoom');
+            let z = parseFloat(zoomEl.value) + (e.deltaY < 0 ? 0.15 : -0.15);
+            zoomEl.value = Math.max(0.5, Math.min(2.2, z)).toFixed(1);
+        }, { passive: false });
+
+        function project3D(x, y, z, scale) {
+            // X va Y o'qlari bo'yicha aylantirish
+            let y1 = y * Math.cos(rotX) - z * Math.sin(rotX);
+            let z1 = y * Math.sin(rotX) + z * Math.cos(rotX);
+            let x2 = x * Math.cos(rotY) + z1 * Math.sin(rotY);
+            let z2 = -x * Math.sin(rotY) + z1 * Math.cos(rotY);
+
+            const fov = 320;
+            const factor = (fov / (fov + z2 + 4)) * scale * 85;
+            return {
+                x: wireCanvas.width / 2 + x2 * factor,
+                y: wireCanvas.height / 2 + y1 * factor
+            };
+        }
+
+        function drawWireframeScene() {
+            if (phosphorTrails) {
+                wireCtx.fillStyle = 'rgba(6, 15, 8, 0.24)';
+            } else {
+                wireCtx.fillStyle = '#060f08';
+            }
+            wireCtx.fillRect(0, 0, wireCanvas.width, wireCanvas.height);
+
+            // Ossillograf koordinata setkasi
+            wireCtx.strokeStyle = 'rgba(74, 222, 128, 0.07)';
+            wireCtx.lineWidth = 1;
+            wireCtx.beginPath();
+            wireCtx.moveTo(wireCanvas.width / 2, 0);
+            wireCtx.lineTo(wireCanvas.width / 2, wireCanvas.height);
+            wireCtx.moveTo(0, wireCanvas.height / 2);
+            wireCtx.lineTo(wireCanvas.width, wireCanvas.height / 2);
+            wireCtx.stroke();
+
+            const speed = parseFloat(document.getElementById('wire-speed').value);
+            const zoom = parseFloat(document.getElementById('wire-zoom').value);
+            if (!isDraggingWire) {
+                rotY += 0.008 * speed;
+                rotX += 0.004 * speed;
+                rotW += 0.015 * speed;
+            }
+
+            wireCtx.strokeStyle = '#4ade80';
+            wireCtx.lineWidth = 1.8;
+            wireCtx.shadowColor = '#22c55e';
+            wireCtx.shadowBlur = 8;
+
+            if (currentShape === 'tesseract') {
+                // 4D Giperkub (Tesseract) proyeksiyasi
+                const verts4D = [];
+                for (let i = 0; i < 16; i++) {
+                    verts4D.push([
+                        (i & 1) ? 1 : -1,
+                        (i & 2) ? 1 : -1,
+                        (i & 4) ? 1 : -1,
+                        (i & 8) ? 1 : -1
+                    ]);
+                }
+                const pts2D = verts4D.map(v => {
+                    // XW tekisligida 4D aylantirish
+                    const xw = v[0] * Math.cos(rotW) - v[3] * Math.sin(rotW);
+                    const ww = v[0] * Math.sin(rotW) + v[3] * Math.cos(rotW);
+                    const dist4 = 2.6 / (2.6 - ww);
+                    return project3D(xw * dist4, v[1] * dist4, v[2] * dist4, zoom * 0.75);
+                });
+
+                wireCtx.beginPath();
+                for (let i = 0; i < 16; i++) {
+                    for (let j = i + 1; j < 16; j++) {
+                        const diff = i ^ j;
+                        if (diff === 1 || diff === 2 || diff === 4 || diff === 8) {
+                            wireCtx.moveTo(pts2D[i].x, pts2D[i].y);
+                            wireCtx.lineTo(pts2D[j].x, pts2D[j].y);
+                        }
+                    }
+                }
+                wireCtx.stroke();
+            } else if (currentShape === 'dna') {
+                // Ikki zanjirli DNK Spirali
+                const steps = 28;
+                const pA = [], pB = [];
+                for (let i = 0; i < steps; i++) {
+                    const t = (i / steps) * Math.PI * 3 + rotW;
+                    const y = (i / steps - 0.5) * 3.2;
+                    pA.push(project3D(Math.cos(t) * 0.9, y, Math.sin(t) * 0.9, zoom));
+                    pB.push(project3D(Math.cos(t + Math.PI) * 0.9, y, Math.sin(t + Math.PI) * 0.9, zoom));
+                }
+                wireCtx.beginPath();
+                for (let i = 0; i < steps; i++) {
+                    if (i > 0) {
+                        wireCtx.moveTo(pA[i - 1].x, pA[i - 1].y);
+                        wireCtx.lineTo(pA[i].x, pA[i].y);
+                        wireCtx.moveTo(pB[i - 1].x, pB[i - 1].y);
+                        wireCtx.lineTo(pB[i].x, pB[i].y);
+                    }
+                    if (i % 2 === 0) {
+                        wireCtx.moveTo(pA[i].x, pA[i].y);
+                        wireCtx.lineTo(pB[i].x, pB[i].y);
+                    }
+                }
+                wireCtx.stroke();
+            } else if (currentShape === 'torus') {
+                // Torus Tuguni
+                const segs = 90;
+                wireCtx.beginPath();
+                for (let i = 0; i <= segs; i++) {
+                    const t = (i / segs) * Math.PI * 2;
+                    const r = 1.0 + 0.42 * Math.cos(3 * t);
+                    const x = r * Math.cos(2 * t);
+                    const y = r * Math.sin(2 * t);
+                    const z = 0.55 * Math.sin(3 * t);
+                    const pt = project3D(x, y, z, zoom);
+                    if (i === 0) wireCtx.moveTo(pt.x, pt.y);
+                    else wireCtx.lineTo(pt.x, pt.y);
+                }
+                wireCtx.stroke();
+            } else if (currentShape === 'octa') {
+                // Oktaedr Kristall
+                const v = [
+                    [0, -1.5, 0], [0, 1.5, 0],
+                    [-1.2, 0, -1.2], [1.2, 0, -1.2],
+                    [1.2, 0, 1.2], [-1.2, 0, 1.2]
+                ].map(p => project3D(p[0], p[1], p[2], zoom));
+                const edges = [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,3],[3,4],[4,5],[5,2]];
+                wireCtx.beginPath();
+                edges.forEach(e => {
+                    wireCtx.moveTo(v[e[0]].x, v[e[0]].y);
+                    wireCtx.lineTo(v[e[1]].x, v[e[1]].y);
+                });
+                wireCtx.stroke();
+            }
+
+            wireCtx.shadowBlur = 0;
+            requestAnimationFrame(drawWireframeScene);
+        }
+
+        /* ==========================================================================
+           5. MAXFIY SHIFR VA MORZE TELEGRAFI
+           ========================================================================== */
+        let cipherMode = 'morse';
+        let morseTimeouts = [];
+
+        const MORSE_DICT = {
+            'A': '.-', 'B': '-...', 'C': '-.-.', 'D': '-..', 'E': '.', 'F': '..-.',
+            'G': '--.', 'H': '....', 'I': '..', 'J': '.---', 'K': '-.-', 'L': '.-..',
+            'M': '--', 'N': '-.', 'O': '---', 'P': '.--.', 'Q': '--.-', 'R': '.-.',
+            'S': '...', 'T': '-', 'U': '..-', 'V': '...-', 'W': '.--', 'X': '-..-',
+            'Y': '-.--', 'Z': '--..',
+            '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-',
+            '5': '.....', '6': '-....', '7': '--...', '8': '---..', '9': '----.',
+            ' ': '/'
+        };
+
+        function setCipherMode(mode) {
+            cipherMode = mode;
+            playMechanicalClick(430);
+            document.querySelectorAll('.cipher-btn').forEach(b => {
+                b.classList.toggle('active-amber', b.dataset.cipher === mode);
+            });
+            document.getElementById('caesar-controls').classList.toggle('hidden', mode !== 'caesar');
+            processCipher();
+        }
+
+        function processCipher() {
+            const raw = document.getElementById('cipher-input').value;
+            const outEl = document.getElementById('cipher-output');
+
+            if (cipherMode === 'morse') {
+                const upper = raw.toUpperCase();
+                outEl.value = upper.split('').map(ch => MORSE_DICT[ch] || ch).join(' ');
+            } else if (cipherMode === 'caesar') {
+                const shift = parseInt(document.getElementById('caesar-shift').value);
+                outEl.value = raw.replace(/[a-zA-Z]/g, (c) => {
+                    const base = c <= 'Z' ? 65 : 97;
+                    return String.fromCharCode(((c.charCodeAt(0) - base + shift) % 26) + base);
+                });
+            } else if (cipherMode === 'binary') {
+                outEl.value = raw.split('').map(ch => ch.charCodeAt(0).toString(2).padStart(8, '0')).join(' ');
+            } else if (cipherMode === 'reverse') {
+                outEl.value = raw.split('').reverse().join('');
+            }
+        }
+
+        function copyCipherOutput() {
+            const outEl = document.getElementById('cipher-output');
+            outEl.select();
+            document.execCommand('copy');
+            playMechanicalClick(580);
+            showPaperToast('Shifrlangan matn nusxalandi!');
+        }
+
+        function beepMorseTone(durationMs) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(680, ctx.currentTime);
+                gain.gain.setValueAtTime(0.22, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durationMs / 1000);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + durationMs / 1000);
+            } catch (e) {}
+        }
+
+        function stopMorseTransmission() {
+            morseTimeouts.forEach(id => clearTimeout(id));
+            morseTimeouts = [];
+            document.getElementById('morse-lamp').classList.remove('lit');
+        }
+
+        function playMorseTransmission() {
+            stopMorseTransmission();
+            const raw = document.getElementById('cipher-input').value.toUpperCase();
+            const morseStr = raw.split('').map(ch => MORSE_DICT[ch] || '').join(' ');
+            const lamp = document.getElementById('morse-lamp');
+
+            let timeOffset = 50;
+            const unit = 85; // ms
+
+            for (let i = 0; i < morseStr.length; i++) {
+                const sym = morseStr[i];
+                if (sym === '.' || sym === '-') {
+                    const dur = sym === '.' ? unit : unit * 2.8;
+                    const t1 = setTimeout(() => {
+                        lamp.classList.add('lit');
+                        beepMorseTone(dur);
+                    }, timeOffset);
+                    const t2 = setTimeout(() => {
+                        lamp.classList.remove('lit');
+                    }, timeOffset + dur);
+                    morseTimeouts.push(t1, t2);
+                    timeOffset += dur + unit;
+                } else {
+                    timeOffset += unit * 2;
+                }
+            }
+            showPaperToast('Morze signali efirga uzatilmoqda...');
+        }
+
+        /* ==========================================================================
+           6. PERFO-KARTA (PUNCH-CARD) QAYDLAR VA VAZIFALAR MASHINASI
+           ========================================================================== */
+        const CARDS_STORAGE_KEY = 'xrono_alximiya_punchcards_v1';
+        let currentCardFilter = 'all';
+
+        function loadPunchCards() {
+            try {
+                const raw = localStorage.getItem(CARDS_STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return [
+                {
+                    id: 101,
+                    text: 'Oltin qum va olov reaksiyasidan shaffof shisha kristallari olish',
+                    dept: 'ALXIMIYA BO‘LIMI',
+                    punched: true,
+                    code: '0110-1001-1100'
+                },
+                {
+                    id: 102,
+                    text: '120 BPM tezlikda poliritmik sekvenser barqarorligini tekshirish',
+                    dept: 'MEXANIKA SEXI',
+                    punched: false,
+                    code: '1011-0100-0111'
+                },
+                {
+                    id: 103,
+                    text: 'Toshkent markaziy telegraf stansiyasiga Morze xabarini yo‘llash',
+                    dept: 'KRIPTOGRAFIYA',
+                    punched: false,
+                    code: '1101-0011-1010'
+                }
+            ];
+        }
+
+        function savePunchCards(cards) {
+            localStorage.setItem(CARDS_STORAGE_KEY, JSON.stringify(cards));
+            renderPunchCards();
+        }
+
+        function setCardFilter(filter) {
+            currentCardFilter = filter;
+            playMechanicalClick(400);
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.classList.toggle('active-amber', b.dataset.filter === filter);
+            });
+            renderPunchCards();
+        }
+
+        function stampNewPunchCard(e) {
+            e.preventDefault();
+            const textEl = document.getElementById('card-text-input');
+            const deptEl = document.getElementById('card-dept-select');
+            const text = textEl.value.trim();
+            if (!text) return;
+
+            playPunchStampSound();
+            const cards = loadPunchCards();
+            const randBits = () => Math.floor(1000 + Math.random() * 8999).toString(2).slice(0, 4);
+
+            cards.unshift({
+                id: Date.now(),
+                text,
+                dept: deptEl.value,
+                punched: false,
+                code: `${randBits()}-${randBits()}-${randBits()}`
+            });
+
+            textEl.value = '';
+            savePunchCards(cards);
+            showPaperToast('Yangi perfo-karta zarb qilindi!');
+        }
+
+        function toggleCardPunch(id) {
+            playPunchStampSound();
+            const cards = loadPunchCards().map(c => c.id === id ? { ...c, punched: !c.punched } : c);
+            savePunchCards(cards);
+        }
+
+        function removePunchCard(e, id) {
+            e.stopPropagation();
+            playMechanicalClick(220);
+            const cards = loadPunchCards().filter(c => c.id !== id);
+            savePunchCards(cards);
+            showPaperToast('Perfo-karta arxivdan chiqarildi');
+        }
+
+        function renderPunchCards() {
+            const gridEl = document.getElementById('punch-cards-grid');
+            const allCards = loadPunchCards();
+            document.getElementById('count-all').textContent = allCards.length;
+
+            const filtered = allCards.filter(c => {
+                if (currentCardFilter === 'active') return !c.punched;
+                if (currentCardFilter === 'done') return c.punched;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                gridEl.innerHTML = `<div class="col-span-full text-center py-8 text-stone-500 text-xs">Ushbu bo‘limda perfo-kartalar mavjud emas.</div>`;
+                return;
+            }
+
+            gridEl.innerHTML = filtered.map((card, idx) => `
+                <div onclick="toggleCardPunch(${card.id})" class="punch-card p-4 rounded-r-xl cursor-pointer select-none flex flex-col justify-between min-h-[135px] ${card.punched ? 'opacity-75' : ''}">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 border-b border-[#cbbda3] pb-1.5 mb-2">
+                            <span class="text-[10px] font-bold tracking-wider text-[#9a3412]">№ ${String(idx + 1).padStart(3, '0')} // ${card.dept}</span>
+                            <button onclick="removePunchCard(event, ${card.id})" title="O‘chirish" class="text-xs text-stone-500 hover:text-red-700 font-bold px-1">✕</button>
+                        </div>
+                        <p class="text-xs sm:text-sm font-bold leading-snug ${card.punched ? 'line-through text-stone-600' : 'text-[#1f1c18]'}">${card.text}</p>
+                    </div>
+
+                    <!-- Perfo-karta teshiklari qatori -->
+                    <div class="flex items-center justify-between pt-3 mt-2 border-t border-dashed border-[#cbbda3]">
+                        <div class="flex items-center gap-1.5">
+                            ${[0, 1, 2, 3, 4].map(hole => `
+                                <span class="w-3 h-3 rounded-sm border border-[#8c7a65] ${card.punched ? 'bg-[#1b1917] shadow-inner' : 'bg-[#e6dac3]'}"></span>
+                            `).join('')}
+                        </div>
+                        <span class="text-[10px] font-bold ${card.punched ? 'text-emerald-800' : 'text-amber-900'}">
+                            ${card.punched ? '● TESHILGAN' : '○ FAOL'}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* ==========================================================================
+           7. BARCHA MODULLARNI ISHGA TUSHIRISH
+           ========================================================================== */
+        window.addEventListener('resize', () => {
+            initAlchemyGrid();
+            resizeWireCanvas();
+        });
+
+        window.onload = function () {
+            initAlchemyGrid();
+            renderAlchemyCanvas();
+            renderSequencerGrid();
+            resizeWireCanvas();
+            drawWireframeScene();
+            processCipher();
+            renderPunchCards();
+        };
+    </script>
+</body>
+</html>
